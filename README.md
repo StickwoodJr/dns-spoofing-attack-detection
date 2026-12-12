@@ -12,7 +12,27 @@ Built as my portion of a Seneca Polytechnic incident response project (SEC320).
 
 The lab is split into two VMware subnets to mirror a basic business network, with an Ubuntu Server VM sitting between them as both the router (IP forwarding + `dnsmasq` with caching disabled) and the Suricata IDS sensor.
 
-![Network topology diagram](assets/network-topology.png)
+```mermaid
+flowchart LR
+    subgraph WAN["WAN Subnet - VMnet2 NAT (10.10.4.0/24)"]
+        GW["WAN Gateway / DNS<br/>10.10.4.2 / 8.8.8.8"]
+        KALI["Kali Attacker<br/>10.10.4.10"]
+    end
+
+    ROUTER["Ubuntu Router + Suricata IDS<br/>ens33: 10.10.4.1<br/>ens37: 172.16.4.1"]
+
+    subgraph LAN["LAN Subnet - VMnet3 Host-Only (172.16.4.0/24)"]
+        WIN["Windows 10 Victim<br/>172.16.4.10"]
+        SIEM["Wazuh SIEM<br/>172.16.4.20"]
+    end
+
+    GW <--> ROUTER
+    KALI -. "ARP spoof" .-> GW
+    KALI -. "ARP spoof + forged DNS" .-> ROUTER
+    ROUTER <-->|"LAN / DNS"| WIN
+    ROUTER -. "Suricata alerts" .-> SIEM
+    WIN -. "Sysmon Event ID 3" .-> SIEM
+```
 
 | Role | Hostname | OS | Network & IP | Default Gateway |
 | :--- | :--- | :--- | :--- | :--- |
