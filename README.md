@@ -15,23 +15,42 @@ The lab is split into two VMware subnets to mirror a basic business network, wit
 ```mermaid
 flowchart LR
     subgraph WAN["WAN Subnet - VMnet2 NAT (10.10.4.0/24)"]
-        GW["WAN Gateway / DNS<br/>10.10.4.2 / 8.8.8.8"]
-        KALI["Kali Attacker<br/>10.10.4.10"]
+        GW["WAN Gateway<br/>10.10.4.2/24"]
+        KALI["Attacker (kali-attacker)<br/>eth0: 10.10.4.10/24"]
+        SW1{{"VMnet2 Switch"}}
+        GW --- SW1
+        KALI --- SW1
     end
 
-    ROUTER["Ubuntu Router + Suricata IDS<br/>ens33: 10.10.4.1<br/>ens37: 172.16.4.1"]
+    RTR["Router / IDS (routervm)<br/>Ubuntu Server 24.04"]
 
     subgraph LAN["LAN Subnet - VMnet3 Host-Only (172.16.4.0/24)"]
-        WIN["Windows 10 Victim<br/>172.16.4.10"]
-        SIEM["Wazuh SIEM<br/>172.16.4.20"]
+        SW2{{"VMnet3 Switch"}}
+        WIN["Victim (win10-victim)<br/>Ethernet0: 172.16.4.10/24"]
+        SIEM["SIEM (wazuh-siem)<br/>eth0: 172.16.4.20/24"]
+        SW2 --- WIN
+        SW2 --- SIEM
     end
 
-    GW <--> ROUTER
-    KALI -. "ARP spoof" .-> GW
-    KALI -. "ARP spoof + forged DNS" .-> ROUTER
-    ROUTER <-->|"LAN / DNS"| WIN
-    ROUTER -. "Suricata alerts" .-> SIEM
-    WIN -. "Sysmon Event ID 3" .-> SIEM
+    SW1 ---|"ens33: 10.10.4.1/24"| RTR
+    RTR ---|"ens37: 172.16.4.1/24"| SW2
+
+    classDef wanNode fill:#2b151a,stroke:#f43f5e,color:#ffe4e6
+    classDef gwNode fill:#1f2937,stroke:#94a3b8,color:#f1f5f9
+    classDef swNode fill:#1e293b,stroke:#64748b,color:#cbd5e1
+    classDef rtrNode fill:#0f2e24,stroke:#10b981,color:#d1fae5,stroke-width:2px
+    classDef lanNode fill:#0f273d,stroke:#38bdf8,color:#e0f2fe
+    classDef siemNode fill:#261738,stroke:#a855f7,color:#f3e8ff
+
+    class KALI wanNode
+    class GW gwNode
+    class SW1,SW2 swNode
+    class RTR rtrNode
+    class WIN lanNode
+    class SIEM siemNode
+
+    style WAN fill:#191015,stroke:#f43f5e,stroke-dasharray: 5 5,color:#fda4af
+    style LAN fill:#0e1b29,stroke:#38bdf8,stroke-dasharray: 5 5,color:#7dd3fc
 ```
 
 | Role | Hostname | OS | Network & IP | Default Gateway |
