@@ -1,0 +1,7 @@
+<!-- Custom Wazuh child rule to elevate Sysmon Event ID 3 (Network Connection) from level 0 to level 10 -->
+<group name="sysmon,">
+  <rule id="100002" level="10">
+    <if_sid>61605</if_sid>
+    <description>Sysmon Event 3: Network connection detected</description>
+  </rule>
+</group>

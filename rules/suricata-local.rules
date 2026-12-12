@@ -1,0 +1,7 @@
+# Custom Suricata rules for detecting DNS spoofing in the SEC320 lab
+
+# SID 1000001: External DNS response returning a private 10.10.4.x subnet IP
+alert udp any 53 -> any any (msg:"LOCAL Possible DNS Spoofing - External Resolver Returned Private Subnet IP"; content:"|00 04 0a 0a 04|"; classtype:bad-unknown; sid:1000001; rev:1;)
+
+# SID 1000002: Burst of conflicting upstream DNS replies arriving at the router within 1 second
+alert udp any 53 -> 10.10.4.1 any (msg:"LOCAL Possible DNS Spoofing - Rapid Conflicting Upstream DNS Responses"; threshold: type threshold, track by_dst, count 3, seconds 1; classtype:attempted-recon; sid:1000002; rev:1;)
