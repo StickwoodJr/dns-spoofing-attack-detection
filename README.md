@@ -13,21 +13,21 @@ Built as my portion of a Seneca Polytechnic incident response project (SEC320).
 The lab is split into two VMware subnets to mirror a basic business network, with an Ubuntu Server VM sitting between them as both the router (IP forwarding + `dnsmasq` with caching disabled) and the Suricata IDS sensor.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph WAN["WAN Subnet - VMnet2 NAT (10.10.4.0/24)"]
         GW["WAN Gateway<br/>10.10.4.2/24"]
-        KALI["Attacker (kali-attacker)<br/>eth0: 10.10.4.10/24"]
+        KALI["Attacker<br/>kali-attacker<br/>eth0: 10.10.4.10/24"]
         SW1{{"VMnet2 Switch"}}
         GW --- SW1
         KALI --- SW1
     end
 
-    RTR["Router / IDS (routervm)<br/>Ubuntu Server 24.04"]
+    RTR["Router / IDS<br/>routervm · Ubuntu 24.04"]
 
     subgraph LAN["LAN Subnet - VMnet3 Host-Only (172.16.4.0/24)"]
         SW2{{"VMnet3 Switch"}}
-        WIN["Victim (win10-victim)<br/>Ethernet0: 172.16.4.10/24"]
-        SIEM["SIEM (wazuh-siem)<br/>eth0: 172.16.4.20/24"]
+        WIN["Victim<br/>win10-victim<br/>Ethernet0: 172.16.4.10/24"]
+        SIEM["SIEM<br/>wazuh-siem<br/>eth0: 172.16.4.20/24"]
         SW2 --- WIN
         SW2 --- SIEM
     end
